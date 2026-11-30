@@ -4,8 +4,8 @@
 #
 # This also exposes /dev/net/tun to the sandbox when available so that
 # Tailscale userspace-networking mode can function.  On HPC nodes where
-# /dev/net/tun does not exist, glm5-tailscale-up automatically falls back
-# to --tun=userspace-networking which requires no kernel TUN device at all.
+# /dev/net/tun does not exist, llm-tailscale-up uses
+# --tun=userspace-networking, which requires no kernel TUN device at all.
 
 # Only set up if NVIDIA devices are present (i.e. on a GPU node).
 if [ -e /dev/nvidiactl ]; then

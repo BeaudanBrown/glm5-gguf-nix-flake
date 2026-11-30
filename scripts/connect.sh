@@ -3,7 +3,7 @@
 #
 # Usage:
 #   ./scripts/connect.sh                    # Uses default hostname
-#   ./scripts/connect.sh hpc-glm5           # Specify hostname
+#   ./scripts/connect.sh hpc-llm           # Specify hostname
 #   SERVER=http://100.x.x.x:8080 ./scripts/connect.sh  # Direct URL
 set -euo pipefail
 
@@ -12,11 +12,11 @@ green()  { printf '\033[1;32m%s\033[0m\n' "$*"; }
 yellow() { printf '\033[1;33m%s\033[0m\n' "$*"; }
 blue()   { printf '\033[1;34m%s\033[0m\n' "$*"; }
 
-TS_HOSTNAME="${1:-${TS_HOSTNAME:-hpc-glm5}}"
+TS_HOSTNAME="${1:-${TS_HOSTNAME:-hpc-llm}}"
 PORT="${PORT:-8080}"
 SERVER="${SERVER:-http://$TS_HOSTNAME:$PORT}"
 
-blue "=== Connecting to GLM-5 Server ==="
+blue "=== Connecting to llama-server ==="
 echo "  Target: $SERVER"
 echo ""
 
@@ -93,7 +93,7 @@ echo "  {"
 echo "    \"apiProvider\": \"openai-compatible\","
 echo "    \"openaiBaseUrl\": \"$SERVER/v1\","
 echo "    \"openaiApiKey\": \"not-needed\","
-echo "    \"openaiModelId\": \"$(echo "$MODELS" | jq -r '.data[0].id // "glm5"' 2>/dev/null)\""
+echo "    \"openaiModelId\": \"$(echo "$MODELS" | jq -r '.data[0].id // "model"' 2>/dev/null)\""
 echo "  }"
 echo ""
 

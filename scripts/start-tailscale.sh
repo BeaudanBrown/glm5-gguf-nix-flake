@@ -11,11 +11,14 @@
 # Note: In userspace-networking mode, only outbound connections from *this*
 # node work automatically.  Inbound connections (e.g. other tailnet peers
 # reaching the llama-server port) require explicitly binding the server to
-# the Tailscale IP rather than 0.0.0.0, or using `tailscale serve`.
+# the Tailscale IP, or using `tailscale serve`. llm-serve binds 127.0.0.1 by
+# default; run it with HOST=<tailscale ip> to expose it on the tailnet.
+#
+# Tailscale is optional: pi runs on the GPU node and talks to 127.0.0.1.
 #
 # Environment variables:
 #   TS_AUTHKEY     Tailscale auth key (required on first run)
-#   TS_HOSTNAME    Machine name on tailnet (default: hpc-glm5)
+#   TS_HOSTNAME    Machine name on tailnet (default: hpc-llm)
 #   TS_STATE_DIR   Directory for persistent state (default: ./.tailscale-state)
 #   TS_SOCKET      Path to tailscaled socket (default: $TS_STATE_DIR/tailscaled.sock)
 #   TS_EXTRA_ARGS  Additional arguments for `tailscale up`
@@ -29,7 +32,7 @@ blue()   { printf '\033[1;34m%s\033[0m\n' "$*"; }
 PROJECT_DIR="${PROJECT_DIR:-$PWD}"
 TS_STATE_DIR="${TS_STATE_DIR:-$PROJECT_DIR/.tailscale-state}"
 TS_SOCKET="${TS_SOCKET:-$TS_STATE_DIR/tailscaled.sock}"
-TS_HOSTNAME="${TS_HOSTNAME:-hpc-glm5}"
+TS_HOSTNAME="${TS_HOSTNAME:-hpc-llm}"
 TS_LOG="$TS_STATE_DIR/tailscaled.log"
 
 mkdir -p "$TS_STATE_DIR"
@@ -133,10 +136,10 @@ if tailscale --socket="$TS_SOCKET" status &>/dev/null; then
 
   echo ""
   green "This node is reachable as:"
-  echo "  http://$TS_HOSTNAME:8080/v1    (via MagicDNS)"
-  echo "  http://$TS_IP:8080/v1          (via IPv4)"
+  echo "  http://$TS_HOSTNAME:<port>/v1    (via MagicDNS)"
+  echo "  http://$TS_IP:<port>/v1          (via IPv4)"
   echo ""
-  yellow "Now start the server:  glm5-serve"
+  yellow "Now start the server:  HOST=$TS_IP llm-serve <profile>"
 else
   red "ERROR: Tailscale failed to connect."
   echo "Check logs: $TS_LOG"
