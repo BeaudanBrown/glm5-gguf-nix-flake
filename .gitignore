@@ -8,3 +8,4 @@ logs/
 result
 result-*
 cache/
+.pi-agent/
