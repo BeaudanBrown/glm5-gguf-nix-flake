@@ -1,18 +1,15 @@
-#!/usr/bin/env bash
-# health-check.sh — Check llama-server health and display metrics.
+# llm-health [profile] — check a llama-server's health and display metrics.
 #
-# Environment variables:
-#   SERVER_URL   Base URL of llama-server (default: http://localhost:8080)
-set -euo pipefail
+# With a profile, checks http://127.0.0.1:<profile PORT>. Otherwise uses
+# SERVER_URL (default: http://127.0.0.1:${PORT:-8080}).
 
-red()    { printf '\033[1;31m%s\033[0m\n' "$*"; }
-green()  { printf '\033[1;32m%s\033[0m\n' "$*"; }
-yellow() { printf '\033[1;33m%s\033[0m\n' "$*"; }
-blue()   { printf '\033[1;34m%s\033[0m\n' "$*"; }
+if [ -n "${1:-}" ]; then
+  load_profile "$1"
+fi
+PORT="${PORT:-8080}"
+SERVER_URL="${SERVER_URL:-http://127.0.0.1:$PORT}"
 
-SERVER_URL="${SERVER_URL:-http://localhost:8080}"
-
-blue "=== GLM-5 Server Health Check ==="
+blue "=== llama-server health check${PROFILE:+: $PROFILE} ==="
 echo "  Server: $SERVER_URL"
 echo ""
 
@@ -28,7 +25,7 @@ HEALTH=$(curl -sf --max-time 5 "$SERVER_URL/health" 2>/dev/null) && {
 } || {
   red "UNREACHABLE"
   echo ""
-  echo "Is llama-server running? Start it with: glm5-serve"
+  echo "Is llama-server running? Start it with: llm-serve <profile>"
   exit 1
 }
 
@@ -91,7 +88,7 @@ if [ -S "$TS_SOCKET" ] && tailscale --socket="$TS_SOCKET" status &>/dev/null 2>&
   echo "  http://$TS_IP:${PORT:-8080}/v1"
   echo "  http://$TS_NAME:${PORT:-8080}/v1"
 else
-  yellow "  Not connected (start with: glm5-tailscale-up)"
+  yellow "  Not connected (start with: llm-tailscale-up)"
 fi
 
 echo ""
