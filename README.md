@@ -185,3 +185,29 @@ scripts/connect.sh         run on your machine to test a tailnet endpoint
 nixsa-gpu-setup.sh         NVIDIA device passthrough for nixsa
 config/client-openai.env   OpenAI-compatible client settings for remote tools
 ```
+
+## Router mode: serve to the tailnet (T3 on grill)
+
+One llama-server in router mode serves every 1-GPU profile on port 8090. A
+client chooses a model by its alias (`qwen3.8-27b-pi`, `inkling-2-mini`), the
+router loads that model (one at a time; switching takes about a minute) and
+every request must carry the API key.
+
+```bash
+# .env on M3 (chmod 600):
+#   LLM_API_KEY=<same value as grill's pi/local_llm_api>
+#   TS_AUTHKEY=<headscale preauth key>    # first login only
+#   TS_HOSTNAME=hpc-llm
+mkdir -p logs
+sbatch scripts/slurm-batch.sh --router
+tail -f logs/llm-<jobid>.out
+```
+
+- Tailnet URL: `http://hpc-llm.lan:8090/v1`. Userspace Tailscale forwards
+  tailnet connections to loopback, so the router never binds a public address.
+- Auto-shutdown: after the first request, `IDLE_TIMEOUT_MIN` (default 60)
+  minutes without activity stop the router and end the job; `--time` (8 h)
+  caps it regardless. Activity is a load or a request (token counters moving).
+- `DRY_RUN=1 llm-router` prints the generated presets.
+- On the node itself, `llm-router` also writes an `hpc` provider for the local
+  `pi`.

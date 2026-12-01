@@ -9,3 +9,4 @@ result
 result-*
 cache/
 .pi-agent/
+.llm-router/

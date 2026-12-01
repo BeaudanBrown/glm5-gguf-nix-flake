@@ -95,6 +95,7 @@
 
         commands = {
           llm-serve = mkProfileScript "llm-serve" ./scripts/llm-serve.sh;
+          llm-router = mkProfileScript "llm-router" ./scripts/llm-router.sh;
           llm-download = mkProfileScript "llm-download" ./scripts/llm-download.sh;
           llm-health = mkProfileScript "llm-health" ./scripts/health-check.sh;
           llm-tailscale-up = mkScript "llm-tailscale-up" ./scripts/start-tailscale.sh;
@@ -115,6 +116,7 @@
 
         apps = {
           serve = mkApp "llm-serve";
+          router = mkApp "llm-router";
           download = mkApp "llm-download";
           health = mkApp "llm-health";
           tailscale-up = mkApp "llm-tailscale-up";
@@ -206,6 +208,7 @@
             echo "Commands:"
             echo "  llm-download <profile>   Fetch a profile's pinned GGUF files"
             echo "  llm-serve <profile>      Start llama-server (DRY_RUN=1 to preview)"
+            echo "  llm-router               All profiles behind one API-key port (8090)"
             echo "  llm-health [profile]     Health check + metrics"
             echo "  pi --model local-<profile>/<alias>   Coding agent against it"
             echo "  llm-tailscale-up / -down Optional remote access"
