@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=llm-server
 #SBATCH --time=24:00:00
-#SBATCH --gres=gpu:l40s:1
+#SBATCH --partition=gpu
+#SBATCH --gres=gpu:L40S:1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=96G
 #SBATCH --output=logs/llm-%j.out
@@ -14,7 +15,10 @@
 #   mkdir -p logs
 #   sbatch scripts/slurm-batch.sh qwen27b-pi
 #   sbatch scripts/slurm-batch.sh inkling2-mini
-#   sbatch --gres=gpu:l40s:4 --cpus-per-task=96 --mem=512G scripts/slurm-batch.sh glm5
+#   sbatch --gres=gpu:L40S:4 --cpus-per-task=96 --mem=512G scripts/slurm-batch.sh glm5
+#
+# Partition `gpu` and GPU type `L40S` are M3's names. Add --account=/--qos=
+# on the sbatch command line if your default association needs them.
 #
 # The job only serves; pi is interactive. Attach to the running job and run
 # pi next to the server:

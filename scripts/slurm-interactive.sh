@@ -7,7 +7,9 @@
 #   ./scripts/slurm-interactive.sh glm5 --time=4:00:00
 #
 # Resources come from the profile (GPU_COUNT, JOB_CPUS, JOB_MEM, JOB_TIME).
-# Override with SLURM_GPUS, SLURM_CPUS, SLURM_MEM, SLURM_TIME.
+# The partition defaults to `gpu` and the GPU type to `L40S` (M3 names).
+# Override with SLURM_PARTITION, SLURM_GPU_TYPE, SLURM_GPUS, SLURM_CPUS,
+# SLURM_MEM, SLURM_TIME, SLURM_ACCOUNT, SLURM_QOS (in .env or the environment).
 #
 # Inside the shell, run the server in the background and pi in front, e.g.
 # with tmux (tmux new -s llm):
@@ -27,10 +29,20 @@ fi
 shift
 EXTRA_SRUN_ARGS=("$@")
 
+# Load .env first so SLURM_* overrides set there apply.
+if [ -f "$PROJECT_DIR/.env" ]; then
+  set -a; source "$PROJECT_DIR/.env"; set +a
+fi
+
 # Read only the job sizing keys from the profile.
 job_key() { sed -n "s/^$1=\"\{0,1\}\([^\"]*\)\"\{0,1\}.*/\1/p" "$PROJECT_DIR/profiles/$PROFILE.env" | head -1; }
 GPU_COUNT="$(job_key GPU_COUNT)"
-SLURM_GPUS="${SLURM_GPUS:-gpu:l40s:${GPU_COUNT:-1}}"
+SLURM_PARTITION="${SLURM_PARTITION:-gpu}"
+SLURM_GPU_TYPE="${SLURM_GPU_TYPE:-L40S}"
+SLURM_GPUS="${SLURM_GPUS:-gpu:$SLURM_GPU_TYPE:${GPU_COUNT:-1}}"
+ACCOUNT_ARGS=()
+[ -n "${SLURM_ACCOUNT:-}" ] && ACCOUNT_ARGS+=(--account="$SLURM_ACCOUNT")
+[ -n "${SLURM_QOS:-}" ] && ACCOUNT_ARGS+=(--qos="$SLURM_QOS")
 SLURM_CPUS="${SLURM_CPUS:-$(job_key JOB_CPUS)}"
 SLURM_MEM="${SLURM_MEM:-$(job_key JOB_MEM)}"
 SLURM_TIME="${SLURM_TIME:-$(job_key JOB_TIME)}"
@@ -39,6 +51,7 @@ SLURM_JOB_NAME="${SLURM_JOB_NAME:-llm-$PROFILE}"
 
 echo "=== Interactive session: $PROFILE ==="
 echo "  Job name: $SLURM_JOB_NAME"
+echo "  Partition: $SLURM_PARTITION${SLURM_ACCOUNT:+ (account $SLURM_ACCOUNT)}${SLURM_QOS:+ (qos $SLURM_QOS)}"
 echo "  GPUs:     $SLURM_GPUS"
 echo "  CPUs:     ${SLURM_CPUS:-16}"
 echo "  Memory:   ${SLURM_MEM:-96G}"
@@ -49,12 +62,10 @@ echo ""
 
 export PROJECT_DIR LLM_PROFILE="$PROFILE"
 
-if [ -f "$PROJECT_DIR/.env" ]; then
-  set -a; source "$PROJECT_DIR/.env"; set +a
-fi
-
 exec srun \
   --job-name="$SLURM_JOB_NAME" \
+  --partition="$SLURM_PARTITION" \
+  "${ACCOUNT_ARGS[@]}" \
   --time="$SLURM_TIME" \
   --gres="$SLURM_GPUS" \
   --cpus-per-task="${SLURM_CPUS:-16}" \

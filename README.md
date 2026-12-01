@@ -66,7 +66,7 @@ DRY_RUN=1 llm-serve inkling2-mini
 On a 2-GPU allocation, pin each server to its own GPU:
 
 ```bash
-./scripts/slurm-interactive.sh qwen27b-pi --gres=gpu:l40s:2
+./scripts/slurm-interactive.sh qwen27b-pi --gres=gpu:L40S:2
 GPUS=0 llm-serve qwen27b-pi       # pane 1, port 8081
 GPUS=1 llm-serve inkling2-mini    # pane 2, port 8082
 pi                                # pane 3; /model switches between them
@@ -81,7 +81,7 @@ There is no supervisor or queue: each `llm-serve` is one foreground process.
 ```bash
 mkdir -p logs
 sbatch scripts/slurm-batch.sh qwen27b-pi
-sbatch --gres=gpu:l40s:4 --cpus-per-task=96 --mem=512G scripts/slurm-batch.sh glm5
+sbatch --gres=gpu:L40S:4 --cpus-per-task=96 --mem=512G scripts/slurm-batch.sh glm5
 
 # then attach next to the server and run pi:
 srun --jobid <jobid> --overlap --pty bash
