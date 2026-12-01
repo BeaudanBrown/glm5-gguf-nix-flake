@@ -70,6 +70,7 @@
           pkgs.gnused
           pkgs.gawk
           pkgs.procps # pgrep / pkill
+          pkgs.tmux # panes stay inside the nixsa sandbox
         ];
 
         wrapScript = drv: pkgs.symlinkJoin {

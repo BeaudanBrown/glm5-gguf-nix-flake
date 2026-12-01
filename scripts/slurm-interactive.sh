@@ -60,7 +60,13 @@ echo ""
 echo "Waiting for allocation..."
 echo ""
 
-export PROJECT_DIR LLM_PROFILE="$PROFILE"
+# shellcheck source=lib-nix.sh
+source "$SCRIPT_DIR/lib-nix.sh"
+resolve_nix_cmd
+echo "  Nix:      $NIX_CMD"
+echo ""
+
+export PROJECT_DIR LLM_PROFILE="$PROFILE" NIX_CMD
 
 exec srun \
   --job-name="$SLURM_JOB_NAME" \
@@ -82,5 +88,7 @@ exec srun \
     echo "  llm-serve $LLM_PROFILE         # in one pane"
     echo "  pi --model local-$LLM_PROFILE/<alias>   # in another (alias shown by llm-serve)"
     echo ""
-    exec nix develop
+    # NIX_CMD is a command line (e.g. "/path/nixsa nix"); split it on purpose.
+    # shellcheck disable=SC2086
+    exec $NIX_CMD develop
   '

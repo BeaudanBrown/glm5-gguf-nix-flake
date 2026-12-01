@@ -23,7 +23,7 @@
 # The job only serves; pi is interactive. Attach to the running job and run
 # pi next to the server:
 #   srun --jobid <jobid> --overlap --pty bash
-#   cd <project> && nix develop
+#   cd <project> && source nixsa-gpu-setup.sh && nixsa nix develop
 #   pi --model local-<profile>/<alias>
 #
 # Set USE_TAILSCALE=1 (e.g. in .env) to also join the tailnet and bind the
@@ -57,6 +57,12 @@ if [ -f "$PROJECT_DIR/.env" ]; then
   set -a; source "$PROJECT_DIR/.env"; set +a
 fi
 
+# sbatch runs a copy of this script, so lib-nix.sh is found via PROJECT_DIR.
+# shellcheck source=lib-nix.sh
+source "$PROJECT_DIR/scripts/lib-nix.sh"
+resolve_nix_cmd
+echo "Nix:      $NIX_CMD"
+
 export PROJECT_DIR LLM_PROFILE="$PROFILE"
 export TS_STATE_DIR="${TS_STATE_DIR:-$PROJECT_DIR/.tailscale-state}"
 export TS_SOCKET="${TS_SOCKET:-$TS_STATE_DIR/tailscaled.sock}"
@@ -79,7 +85,8 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-nix develop --command bash -c '
+# shellcheck disable=SC2086  # NIX_CMD is a command line
+$NIX_CMD develop --command bash -c '
   set -euo pipefail
   PORT=$(sed -n "s/^PORT=\([0-9]*\).*/\1/p" "profiles/$LLM_PROFILE.env" | head -1)
   PORT="${PORT:-8080}"
