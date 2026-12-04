@@ -45,7 +45,12 @@ flags_to_ini() {
   local i=0 n=${#words[@]} key
   while [ "$i" -lt "$n" ]; do
     key="${words[$i]#--}"
-    if [ "$((i + 1))" -lt "$n" ] && [[ "${words[$((i + 1))]}" != --* ]]; then
+    key="${key#-}"
+    # Preset keys use long names; map the short flags profiles use.
+    case "$key" in
+      ot) key=override-tensor ;;
+    esac
+    if [ "$((i + 1))" -lt "$n" ] && [[ "${words[$((i + 1))]}" != -* ]]; then
       echo "$key = ${words[$((i + 1))]}"
       i=$((i + 2))
     else

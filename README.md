@@ -27,6 +27,7 @@ context, sampling and pi settings.
 |---|---|---|---|---|---|
 | `qwen27b-pi` | Qwen3.8-27B Q8_0 + [pi LoRA](https://huggingface.co/harness-hub/Qwen3.8-27B-pi-adapted-GGUF) | 1 | 128K, 1 slot | 8081 | Thinking off. Context checkpoints on (hybrid model). |
 | `inkling2-mini` | [Inkling 2 Mini](https://huggingface.co/unsloth/Inkling-2-Mini-GGUF) UD-Q8_K_XL, mainline layout | 1 | 128K, 1 slot | 8082 | pi's thinking level sets `reasoning_effort`. Text only. |
+| `qwen4-35b` | Qwen4-35B-A3B UD-Q4_K_XL, n-gram table in RAM | 1 | 128K, 1 slot | 8083 | Needs llama.cpp b12973+. Thinking via `reasoning_effort`. |
 | `glm5` | GLM-5.3-Flash UD-IQ4_XS | 4 | 64K, 2 slots | 8080 | Baseline. Mainline `glm5-next` support; see GPU checklist. |
 
 Caveats:
@@ -143,7 +144,7 @@ comment where each sampling value comes from.
 
 ## llama.cpp and pi versions
 
-- **llama.cpp:** mainline release tag `b12856`, built from its own Nix
+- **llama.cpp:** mainline release tag `b12973`, built from its own Nix
   expressions against this flake's nixpkgs, CUDA for sm_89, web UI off (the web
   UI build exhausts nixsa's sandbox file descriptors). nixpkgs-unstable ships
   b12359, which predates Inkling 2 Mini support (b12611+). Bump the tag in

@@ -16,7 +16,7 @@
     # (needs b12611+) and always builds the web UI. Pin a mainline release
     # tag instead; only its Nix expressions are used, with our nixpkgs.
     llama-cpp = {
-      url = "github:ggml-org/llama.cpp/b12856";
+      url = "github:ggml-org/llama.cpp/b12973";
       flake = false;
     };
 
@@ -39,7 +39,7 @@
         };
 
         llamaPackages = pkgs.callPackage "${llama-cpp}/.devops/nix/scope.nix" {
-          llamaVersion = "b12856";
+          llamaVersion = "b12973";
         };
 
         llama = (llamaPackages.llama-cpp.override {
